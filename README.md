@@ -3,6 +3,7 @@
 # 🛡️ System Prompt QA Suite
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![GitHub](https://img.shields.io/badge/GitHub-Repo-black?logo=github)](https://github.com/VanNamdigital/system-prompt-qa-suite)
 [![Prompts](https://img.shields.io/badge/Prompts-30+-purple.svg)](#-prompt-roles)
 [![Audit Modes](https://img.shields.io/badge/Modes-2-green.svg)](#-audit-modes)
 [![Security Phases](https://img.shields.io/badge/Security_Phases-5-orange.svg)](#-full-scan-architecture)
@@ -389,8 +390,8 @@ This suite covers checks against major security and compliance frameworks:
 ### ⚡ Quick Start
 
 ```bash
-# 1️⃣ Clone or copy this suite into your target project
-git clone <your-repo-url>
+# 1️⃣ Clone this suite
+git clone https://github.com/VanNamdigital/system-prompt-qa-suite.git
 
 # 2️⃣ Run the appropriate audit mode with your AI assistant
 
@@ -437,6 +438,8 @@ This project is licensed under the MIT License — see the [LICENSE](LICENSE) fi
 <div align="center">
 
 **Built with 🛡️ by [VanNamdigital](https://github.com/VanNamdigital)**
+
+📦 [GitHub Repository](https://github.com/VanNamdigital/system-prompt-qa-suite)
 
 ⭐ Star this repo if you find it useful!
 
