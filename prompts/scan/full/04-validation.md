@@ -162,6 +162,34 @@ These templates describe the minimal proof tuple needed to keep a high-impact ca
 - **Data exfiltration path:** sensitive data export/download endpoints + missing authorization or rate limiting + bulk data exfiltration risk.
 - **Debug/admin endpoint exposure:** debug, metrics, health, or admin endpoints accessible externally + information leakage or privileged action risk.
 
+### WebSocket and Real-Time (Area 23)
+
+- **Missing auth on WebSocket upgrade:** WebSocket endpoint reachable without authentication + access to protected channels or data. Include the exact upgrade handler and auth middleware line.
+- **Cross-site WebSocket hijacking:** missing `Origin` validation on upgrade + attacker-controlled website can establish connections on behalf of authenticated user. Include the exact origin check line.
+- **Channel/topic authorization bypass:** authenticated user + missing per-channel authorization check + access to other users' private channels or admin channels. Include the exact subscription handler.
+- **WebSocket message injection:** user-controlled WebSocket message content + missing sanitization + reaching SQL, template, command, or HTML sinks. Include the exact message handler and sink.
+
+### gRPC and Protocol Buffer (Area 25)
+
+- **Missing gRPC service authentication:** gRPC method callable without auth interceptor/metadata + access to protected functionality. Include the exact service registration and interceptor chain.
+- **Protobuf field injection:** user-controlled protobuf message field + missing validation + reaching dangerous sink (SQL, command, file). Include the exact field access and sink.
+- **gRPC reflection exposure:** gRPC server reflection enabled in production + schema information disclosure to unauthenticated users. Include the exact reflection registration.
+- **gRPC streaming DoS:** client can open unbounded server-streaming or bidirectional-streaming connections without limits. Include the exact stream handler and limit configuration.
+
+### GraphQL Deep Security (Area 24)
+
+- **GraphQL introspection in production:** `__schema` or `__type` queries accessible to unauthenticated users + full schema disclosure. Include the exact introspection config.
+- **GraphQL query depth/complexity DoS:** missing depth or complexity limits + deeply nested query causes server resource exhaustion. Include the exact depth/complexity middleware.
+- **GraphQL field-level authorization bypass:** resolver returns fields the caller should not access + missing field-level auth check. Include the exact resolver and auth directive.
+- **GraphQL batch query abuse:** array batching allows bypassing rate limits or amplifying single-request attacks. Include the exact batch configuration.
+
+### AI/LLM and Agent Security (Area 22)
+
+- **Direct prompt injection:** user input concatenated into LLM system prompt + override of system instructions + unauthorized actions or data disclosure. Include the exact prompt construction line.
+- **Indirect prompt injection:** user-controlled data (comments, docs, web content) loaded into LLM context without sanitization + manipulation of LLM behavior. Include the exact data loading and context assembly.
+- **Tool-use abuse:** LLM agent can execute tools (shell, file, network) based on manipulated input + arbitrary code execution or data exfiltration. Include the exact tool registration and execution.
+- **Data exfiltration via LLM context:** sensitive data (PII, secrets, internal docs) included in LLM prompt context + leaked through model responses. Include the exact context assembly line.
+
 ---
 
 ## Validation Budget and Coverage

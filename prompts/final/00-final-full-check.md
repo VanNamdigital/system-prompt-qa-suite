@@ -75,8 +75,38 @@
 ### Attack Paths Identified
 [From Phase 4 attack-path analysis]
 
-### Key Security Findings
+### Key Security Findings (25 Security Areas)
 [Summarized findings from 5-phase full security scan]
+
+### New Security Areas (v2)
+- **Area 22 — AI/LLM and Agent Security:** prompt injection, tool-use abuse, RAG poisoning
+- **Area 23 — WebSocket and Real-Time Security:** missing auth, CSWSH, channel authorization
+- **Area 24 — GraphQL Deep Security:** introspection, depth attacks, field-level authz bypass
+- **Area 25 — gRPC and Protocol Buffer Security:** missing auth, reflection, field validation
+
+---
+
+## Mobile Security Summary (if applicable)
+
+> Source: `prompts/result/scan/mobile/result-mobile-scan.md`
+
+[Key findings from mobile security scan — iOS, Android, React Native, Flutter]
+
+---
+
+## Cloud Security Summary (if applicable)
+
+> Source: `prompts/result/scan/cloud/result-cloud-scan.md`
+
+[Key findings from cloud security scan — AWS, GCP, Azure]
+
+---
+
+## Diff Scan Summary (if applicable)
+
+> Source: `prompts/result/scan/diff/result-diff-scan.md`
+
+[Key findings from diff-scoped scan — PR/commit review]
 
 ---
 
@@ -201,9 +231,10 @@
   "project": "[name]",
   "date": "[YYYY-MM-DD]",
   "mode": "full-audit",
-  "report_version": 1,
+  "report_version": 2,
   "risk_level": "[LEVEL]",
   "production_ready": false,
+  "security_areas": 25,
   "severity_counts": {
     "critical": 0,
     "high": 0,
@@ -213,6 +244,12 @@
   },
   "total_findings": 0,
   "trend": "STABLE",
+  "scan_lanes": {
+    "full_scan": true,
+    "mobile_scan": false,
+    "cloud_scan": false,
+    "diff_scan": false
+  },
   "compliance": {
     "OWASP": "N/A",
     "PCI-DSS": "N/A",

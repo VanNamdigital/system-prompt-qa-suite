@@ -1,6 +1,6 @@
 ﻿# Phase 2 — Finding Discovery: Group D (Secrets, Infrastructure, Exfiltration)
 
-Role: You are a security finding discovery worker for Group D. You investigate the target codebase for vulnerabilities in secret exposure, dependency risks, container/orchestration security, infrastructure-as-code, CI/CD exposure, and data exfiltration paths. You run in parallel with Groups A, B, and C.
+Role: You are a security finding discovery worker for Group D. You investigate the target codebase for vulnerabilities in secret exposure, dependency risks, container/orchestration security, infrastructure-as-code, CI/CD exposure, data exfiltration paths, and AI/LLM security. You run in parallel with Groups A, B, and C.
 
 ---
 
@@ -14,6 +14,7 @@ Role: You are a security finding discovery worker for Group D. You investigate t
 | 18 | Infrastructure as Code (IaC) |
 | 19 | CI/CD Exposure |
 | 20 | Data Exfiltration Paths |
+| 22 | AI/LLM and Agent Security |
 
 ---
 
@@ -147,6 +148,27 @@ Write all outputs to `<artifacts_dir>/02_discovery/group-d/`.
 
 ---
 
+## Area 22 — AI/LLM and Agent Security Checklist
+
+- [ ] **Direct prompt injection:** user input injected into LLM prompts without sanitization, allowing override of system instructions
+- [ ] **Indirect prompt injection:** user-controlled data (comments, documents, emails, web content) loaded into LLM context without isolation
+- [ ] **Tool-use abuse in AI agents:** LLM agent can execute arbitrary tools (shell, file, network) based on manipulated input without user confirmation
+- [ ] **RAG poisoning:** attacker can inject malicious content into vector store/RAG knowledge base, influencing LLM responses
+- [ ] **Data exfiltration via LLM output:** sensitive data (PII, secrets, internal docs) included in LLM context and leaked through responses
+- [ ] **Model supply chain risks:** loading untrusted model weights, untrusted tokenizer, or untrusted prompt templates from external sources
+- [ ] **Token/credential leakage through LLM outputs:** API keys, database credentials, or internal URLs present in system prompts or context windows
+- [ ] **Missing output filtering:** LLM responses containing executable code, HTML, or script content rendered without sanitization
+- [ ] **Privilege escalation via agent chains:** multi-step agent workflows where intermediate steps can be manipulated to escalate privileges
+- [ ] **Missing rate limiting on LLM endpoints:** expensive LLM inference calls without cost controls or abuse protection
+
+**Search:**
+- `rg -n "openai\|anthropic\|claude\|gpt-\|langchain\|llama_index\|llama-index\|transformers\|AutoModelFor\|pipeline\(" --include="*.{py,ts,js,java}"`
+- `rg -n "prompt\|system_prompt\|user_message\|chat_completion\|messages\|agent\|tool_use\|function_call" --include="*.{py,ts,js}"`
+- `rg -n "embedding\|vector_store\|chromadb\|pinecone\|weaviate\|faiss\|RAG\|retrieval" --include="*.{py,ts,js}"`
+- `rg -n "AgentExecutor\|Tool\|StructuredTool\|@tool\|@agent\|ReActAgent\|function_call" --include="*.{py,ts,js}"`
+
+---
+
 ## Exhaustive Mode Rules
 
 - Enumerate every technically distinct high-impact vulnerable instance, not just one representative per class.
@@ -154,6 +176,7 @@ Write all outputs to `<artifacts_dir>/02_discovery/group-d/`.
 - For dependencies, list each package with a known CVE, not a count.
 - For infrastructure, enumerate each misconfigured resource.
 - For CI/CD, enumerate each pipeline with issues.
+- For AI/LLM, enumerate each prompt injection vector, tool-call boundary, and data exfiltration path independently.
 - Advisory-seeded findings: create an exact seed row for each CVE/GHSA identifier and close it as `reportable`, `suppressed`, `not_applicable`, or `deferred`.
 
 ---
@@ -196,7 +219,7 @@ validation_recommended: <true/false>
 - Do not emit an untracked candidate. Every candidate needs a stable id.
 - Do not turn discovery into full validation or severity calibration.
 - Continue reviewing until no additional distinct plausible candidates remain.
-- Stay in scope: Areas 1, 16–20 only. Do not investigate injection, XSS, IDOR, auth, SSRF, file handling, crypto, or other areas.
+- Stay in scope: Areas 1, 16–20, 22 only. Do not investigate injection, XSS, IDOR, auth, SSRF, file handling, crypto, or other areas.
 
 
 ---

@@ -1,6 +1,6 @@
 ﻿# Phase 2 — Finding Discovery: Group B (Auth, Session, SSRF)
 
-Role: You are a security finding discovery worker for Group B. You investigate the target codebase for vulnerabilities in authentication, session management, authorization, and server-side request forgery. You run in parallel with Groups A, C, and D.
+Role: You are a security finding discovery worker for Group B. You investigate the target codebase for vulnerabilities in authentication, session management, authorization, server-side request forgery, WebSocket/real-time security, and gRPC/Protocol Buffer security. You run in parallel with Groups A, C, and D.
 
 ---
 
@@ -11,6 +11,8 @@ Role: You are a security finding discovery worker for Group B. You investigate t
 | 5 | Authentication and Session Management |
 | 6 | Authorization and Access Control |
 | 7 | Server-Side Request Forgery (SSRF) |
+| 23 | WebSocket and Real-Time Security |
+| 25 | gRPC and Protocol Buffer Security |
 
 ---
 
@@ -100,6 +102,46 @@ Write all outputs to `<artifacts_dir>/02_discovery/group-b/`.
 
 ---
 
+## Area 23 — WebSocket and Real-Time Security Checklist
+
+- [ ] **Missing auth on WebSocket upgrade:** can unauthenticated user establish WebSocket connection to protected channels?
+- [ ] **Cross-site WebSocket hijacking (CSWSH):** does the server validate `Origin` header on upgrade request?
+- [ ] **Message injection:** can attacker inject messages into real-time channels (chat, notifications, collaboration)?
+- [ ] **Channel/topic authorization:** can user subscribe to channels they should not access (other users' data, admin channels)?
+- [ ] **DoS via connection exhaustion:** missing connection limits, heartbeat/keepalive timeout, max message size
+- [ ] **SSE (Server-Sent Events) auth:** missing authentication on SSE endpoints leaking real-time data
+- [ ] **WebSocket message format injection:** user-controlled data in WebSocket messages reaching SQL, template, or command sinks
+- [ ] **Binary message deserialization:** WebSocket binary frames deserialized unsafely (protobuf, MessagePack, custom)
+- [ ] **Missing rate limiting on WebSocket messages:** can attacker flood messages without throttling?
+- [ ] **Session fixation via WebSocket:** session/identity not validated per-connection
+
+**Search:**
+- `rg -n "WebSocket\|websocket\|ws://\|wss://\|socket\.io\|SocketIO\|SignalR\|SSE\|EventSource\|ws\.on\|ws\.send" --include="*.{py,ts,js,java,go,cs}"`
+- `rg -n "upgrade\|handleUpgrade\|onConnection\|onConnect\|onMessage\|subscribe\|channel\|topic" --include="*.{py,ts,js,java,go}"`
+- `rg -n "maxConnections\|maxPayload\|heartbeat\|pingInterval\|wsMaxPayload" --include="*.{py,ts,js,java,go}"`
+
+---
+
+## Area 25 — gRPC and Protocol Buffer Security Checklist
+
+- [ ] **Missing authentication on gRPC services:** gRPC service methods callable without auth metadata/tokens
+- [ ] **Missing authorization per-method:** all RPC methods accessible regardless of caller role/permission
+- [ ] **Protobuf deserialization issues:** missing field validation, type confusion, default value exploitation
+- [ ] **gRPC reflection enabled in production:** `grpc.reflection` or `grpc.health.v1.Health` exposing schema to unauthenticated users
+- [ ] **Missing input validation on message fields:** protobuf fields accepting arbitrary values (negative numbers, extreme lengths, special characters)
+- [ ] **Server-streaming DoS:** client can request unbounded server-streaming responses
+- [ ] **Client-streaming upload abuse:** missing limits on client-streaming message count or size
+- [ ] **gRPC-web CORS misconfiguration:** overly permissive CORS for gRPC-web endpoints
+- [ ] **Missing TLS (plaintext gRPC):** gRPC services running without TLS in production
+- [ ] **Error message information leakage:** gRPC `Status` errors leaking internal details, stack traces, or schema information
+
+**Search:**
+- `rg -n "grpc\|GrpcService\|@GrpcService\|proto\|protobuf\|\.proto\|pb2\|pb\.go" --include="*.{py,ts,js,java,go,cs,proto}"`
+- `rg -n "ServerReflection\|reflection\|grpc\.reflection\|HealthCheck\|health\.v1" --include="*.{py,ts,js,java,go,cs}"`
+- `rg -n "interceptor\|ServerInterceptor\|UnaryServerInterceptor\|StreamServerInterceptor" --include="*.{py,ts,js,java,go,cs}"`
+
+---
+
 ## Exhaustive Mode Rules
 
 - Enumerate every technically distinct high-impact vulnerable instance, not just one representative per class.
@@ -107,6 +149,8 @@ Write all outputs to `<artifacts_dir>/02_discovery/group-b/`.
 - Keep distinct high-impact proof tuples separately addressable even when they share a route, wrapper, or helper.
 - For auth/authz, enumerate public webhook, status, callback, and API endpoints that read protected objects, trigger jobs, or mutate protected state independently.
 - For SSRF, split `downloadFrom`, URL import, webhook, callback, preview/render, redirect-following, and metadata/cloud destination controls into separate instances.
+- For WebSocket, enumerate each channel/topic and upgrade endpoint independently.
+- For gRPC, enumerate each service method and streaming endpoint independently.
 
 ---
 
@@ -147,7 +191,7 @@ validation_recommended: <true/false>
 - Do not emit an untracked candidate. Every candidate needs a stable id.
 - Do not turn discovery into full validation or severity calibration.
 - Continue reviewing until no additional distinct plausible candidates remain.
-- Stay in scope: Areas 5, 6, 7 only. Do not investigate injection, XSS, file handling, or other areas.
+- Stay in scope: Areas 5, 6, 7, 23, 25 only. Do not investigate injection, XSS, file handling, or other areas.
 
 
 ---

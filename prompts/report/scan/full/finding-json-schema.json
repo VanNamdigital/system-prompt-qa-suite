@@ -1,0 +1,127 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Security Finding",
+  "description": "Schema for individual security findings from the QA suite scan",
+  "type": "object",
+  "required": [
+    "candidate_id",
+    "title",
+    "security_area",
+    "severity",
+    "affected_locations",
+    "attacker_controlled_source",
+    "vulnerable_sink",
+    "impact",
+    "plausibility"
+  ],
+  "properties": {
+    "candidate_id": {
+      "type": "string",
+      "pattern": "^GROUP_[A-D]_\\d{3}$",
+      "description": "Unique candidate identifier"
+    },
+    "title": {
+      "type": "string",
+      "description": "Descriptive name of the finding"
+    },
+    "security_area": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 25,
+      "description": "Security area number (1-25)"
+    },
+    "severity": {
+      "type": "string",
+      "enum": ["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO"],
+      "description": "Final severity after validation and attack-path analysis"
+    },
+    "priority": {
+      "type": "string",
+      "enum": ["P0", "P1", "P2", "P3"],
+      "description": "Priority mapping from severity"
+    },
+    "affected_locations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["file", "line", "label"],
+        "properties": {
+          "file": { "type": "string" },
+          "line": { "type": "integer" },
+          "label": {
+            "type": "string",
+            "enum": ["entrypoint/wrapper", "root_control", "sink", "concrete_implementation"]
+          }
+        }
+      }
+    },
+    "attacker_controlled_source": {
+      "type": "string",
+      "description": "What the attacker controls"
+    },
+    "vulnerable_sink": {
+      "type": "string",
+      "description": "The dangerous operation"
+    },
+    "closest_control": {
+      "type": "string",
+      "description": "Nearest security control and why it fails"
+    },
+    "impact": {
+      "type": "string",
+      "description": "What an attacker achieves"
+    },
+    "plausibility": {
+      "type": "string",
+      "description": "Why this is technically plausible"
+    },
+    "cwe": {
+      "type": "string",
+      "pattern": "^CWE-\\d+$",
+      "description": "CWE identifier"
+    },
+    "validation_recommended": {
+      "type": "boolean"
+    },
+    "validation_result": {
+      "type": "string",
+      "enum": ["reportable", "suppressed", "not_applicable", "deferred"]
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0
+    },
+    "attack_path": {
+      "type": "object",
+      "properties": {
+        "vector": { "type": "string", "enum": ["remote", "local_network", "localhost", "none", "unknown"] },
+        "auth_scope": { "type": "string", "enum": ["public", "internal_only", "admin_only", "unknown"] },
+        "preconditions": { "type": "string" },
+        "counterevidence": { "type": "string" },
+        "final_policy_decision": { "type": "string", "enum": ["reportable", "low", "ignore"] }
+      }
+    },
+    "dataflow": {
+      "type": "string",
+      "description": "Source-to-sink path description"
+    },
+    "evidence": {
+      "type": "string",
+      "description": "Code snippet or reproduction command"
+    },
+    "proof_command": {
+      "type": "string",
+      "description": "Verification or reproduction command"
+    },
+    "remediation": {
+      "type": "string",
+      "description": "Fix guidance"
+    },
+    "instance_key": {
+      "type": "string",
+      "pattern": "^.+:.+:\\d+$",
+      "description": "family:file:line key"
+    }
+  }
+}

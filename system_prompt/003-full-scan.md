@@ -35,10 +35,10 @@ Run phases in this exact order. Do not collapse phases together. Do not read ahe
 ```
 Phase 1: Threat Model                    →  prompts/scan/full/01-threat-model.md
 Phase 2: Finding Discovery (PARALLEL)    →  4 sub-prompts run concurrently:
-    Group A → prompts/scan/full/03-discovery-a-injection-xss-idor.md   (Areas 2,3,4)
-    Group B → prompts/scan/full/03-discovery-b-auth-session-ssrf.md    (Areas 5,6,7)
+    Group A → prompts/scan/full/03-discovery-a-injection-xss-idor.md   (Areas 2,3,4,24)
+    Group B → prompts/scan/full/03-discovery-b-auth-session-ssrf.md    (Areas 5,6,7,23,25)
     Group C → prompts/scan/full/03-discovery-c-file-crypto-logic-api.md (Areas 8-15)
-    Group D → prompts/scan/full/03-discovery-d-infra-secrets-exfil.md  (Areas 1,16-20)
+    Group D → prompts/scan/full/03-discovery-d-infra-secrets-exfil.md  (Areas 1,16-20,22)
 Phase 3: Validation                      →  prompts/scan/full/04-validation.md
 Phase 4: Attack-Path Analysis            →  prompts/scan/full/05-attack-path.md
 Phase 5: Report Assembly                 →  prompts/scan/full/06-report-assembly.md
@@ -224,8 +224,10 @@ Apply severity adjustment only after scope, reachability, and counterevidence ar
 - **SSRF families:** split `downloadFrom`, URL import, webhook, callback, preview/render, redirect-following, metadata/cloud/LAN destination controls into separate shards
 - **Privilege and boundary impact:** missing authentication, missing authorization, IDOR/BOLA, tenant/object isolation, token/assertion/federation validation, protocol/version gating, mass assignment
 - **Platform/agent impact:** reachable vulnerable dependencies, IaC/Kubernetes exposure/RBAC, untrusted content to privileged tool/action paths
-
-### Parser, Protocol, and File Format
+- **AI/LLM and agent security (Area 22):** prompt injection (direct/indirect), tool-use abuse in AI agents, RAG poisoning, data exfiltration via LLM context, model supply chain risks, unfiltered LLM output reaching sinks
+- **WebSocket and real-time (Area 23):** missing auth on upgrade, cross-site WebSocket hijacking, channel/topic authorization bypass, message injection in real-time streams, SSE auth bypass, connection exhaustion DoS
+- **GraphQL deep security (Area 24):** introspection in production, query depth/complexity DoS, batch query abuse, field-level authorization bypass, injection in resolvers, subscription security, circular fragment DoS
+- **gRPC and Protocol Buffer (Area 25):** missing service authentication, protobuf deserialization issues, reflection exposure in production, missing field validation, streaming DoS, gRPC-web CORS misconfiguration
 
 - Inventory operation/helper classes in boundary packages before broad keyword sweeps
 - Run targeted control-hazard searches: subclass/override declarations, concrete codec/converter/input-handler/validator/filter/guard/resolver classes, `split`, `parse`, `parseInt`, `matches`, `find`, `startsWith`, `equals`, `URL`, `URI`, `get(0)`, `cloneNode`, `registerConverter`, deny/allow lists, validator/comparator method pairs
@@ -369,7 +371,7 @@ For the most interpretive fields, explicitly ask what repository evidence sugges
 Each finding must include:
 
 - **Title:** descriptive name
-- **Category:** one of the 21 security areas
+- **Category:** one of the 25 security areas
 - **Severity:** CRITICAL / HIGH / MEDIUM / LOW / INFO
 - **Affected Location:** file path, line number(s), labeled as `entrypoint/wrapper`, `root_control`, `sink`, or `concrete_implementation`
 - **Dataflow:** technical source-to-sink path (request parameter → controller → service/helper → dangerous sink → response or side effect)
@@ -387,7 +389,7 @@ Each finding must include:
 1. **Metadata** — target, version, commit hash, scan date, tool versions
 2. **Executive Summary** — findings by severity, attack chains, posture (PASS/WARN/FAIL), top 3 risks
 3. **Findings Table** — sorted by severity: #, Area, Severity, File:Line, Description, Proof/Command, Fix Guidance
-4. **Findings by Security Area** — for each area 1–20: PASS or findings list. If PASS: what was checked, how many files, key search terms
+4. **Findings by Security Area** — for each area 1–24: PASS or findings list. If PASS: what was checked, how many files, key search terms
 5. **Attack Chains** — from area 21 (see template below)
 6. **Reviewed Surfaces** — table: Surface, Risk Area, Outcome (Reported/No issue found/Rejected/Not applicable/Needs follow-up), Notes
 7. **Open Questions and Follow Up** — concrete copyable prompts with exact commit SHAs, PR numbers, file paths, component names
@@ -437,7 +439,7 @@ Chain rules: Use only real findings. Connect 2+ findings from different areas. I
 
 - **Do not modify** the target project source code
 - All output goes to `prompts/result/scan/full/` (final report) and `<scan_dir>/artifacts/` (intermediate artifacts)
-- Every finding must map to exactly one primary security area (1–21)
+- Every finding must map to exactly one primary security area (1–25)
 - Every claim must include technical proof: file path, line, command, snippet, or deterministic reproduction
 - Keep the phases separate. Do not collapse phases together
 - Prefer targeted, reversible shell commands over broad unbounded scans

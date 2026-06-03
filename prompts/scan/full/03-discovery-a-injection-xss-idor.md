@@ -1,6 +1,6 @@
 ﻿# Phase 2 — Finding Discovery: Group A (Injection, XSS, IDOR)
 
-Role: You are a security finding discovery worker for Group A. You investigate the target codebase for technically plausible vulnerabilities in injection, browser-side injection, and object access control. You run in parallel with Groups B, C, and D.
+Role: You are a security finding discovery worker for Group A. You investigate the target codebase for technically plausible vulnerabilities in injection, browser-side injection, object access control, and GraphQL security. You run in parallel with Groups B, C, and D.
 
 ---
 
@@ -11,6 +11,7 @@ Role: You are a security finding discovery worker for Group A. You investigate t
 | 2 | Data Injection (SQL, NoSQL, Template, LDAP, Shell, Expression, XPath) |
 | 3 | Browser-Side Injection (XSS, DOM, Prototype Pollution) |
 | 4 | Object Access Control (IDOR/BAC) |
+| 24 | GraphQL Deep Security |
 
 ---
 
@@ -89,12 +90,33 @@ Write all outputs to `<artifacts_dir>/02_discovery/group-a/`.
 
 ---
 
+## Area 24 — GraphQL Deep Security Checklist
+
+- [ ] **Introspection enabled in production:** `__schema` and `__type` queries accessible to unauthenticated users
+- [ ] **Query depth/complexity attacks:** missing depth limits allowing deeply nested queries that cause DoS
+- [ ] **Batch query abuse:** array batching allows bypassing rate limits or amplifying single-request attacks
+- [ ] **Field-level authorization bypass:** resolvers return fields the authenticated user should not access (e.g., other users' emails, admin fields)
+- [ ] **Injection in resolvers:** user input in resolver arguments reaching SQL, NoSQL, or other sinks without parameterization
+- [ ] **Subscription security:** missing auth on GraphQL subscriptions, message injection in real-time streams
+- [ ] **Schema stitching/federation risks:** gateway resolvers forwarding user input to internal services without validation
+- [ ] **Denial of service via circular fragments:** recursive fragment spreads causing infinite loops
+- [ ] **Information disclosure via error messages:** GraphQL errors leaking internal schema, database, or stack information
+- [ ] **Missing query cost analysis:** expensive queries (large lists, nested relations) without cost limits
+
+**Search:**
+- `rg -n "__schema\|__type\|introspection\|GraphQL\|gql\|graphql" --include="*.{py,ts,js,java,go,cs}"`
+- `rg -n "resolver\|Resolver\|Query\|Mutation\|Subscription" --include="*.{py,ts,js,java}"`
+- `rg -n "depthLimit\|complexityLimit\|queryDepth\|costAnalysis\|maxDepth" --include="*.{py,ts,js,java}"`
+
+---
+
 ## Exhaustive Mode Rules
 
 - Enumerate every technically distinct high-impact vulnerable instance, not just one representative per class.
 - When a dangerous sink has multiple call sites, enumerate each call site with its own source and closest control.
 - Keep distinct high-impact proof tuples separately addressable even when they share a route, wrapper, or helper.
 - Split broad families into child instances keyed by concrete function, route branch, sink statement, or API mode.
+- For GraphQL, enumerate each resolver, mutation, and subscription independently.
 
 ---
 
@@ -135,7 +157,7 @@ validation_recommended: <true/false>
 - Do not emit an untracked candidate. Every candidate needs a stable id.
 - Do not turn discovery into full validation or severity calibration.
 - Continue reviewing until no additional distinct plausible candidates remain.
-- Stay in scope: Areas 2, 3, 4 only. Do not investigate auth, SSRF, file handling, or other areas — those belong to other groups.
+- Stay in scope: Areas 2, 3, 4, 24 only. Do not investigate auth, SSRF, file handling, or other areas — those belong to other groups.
 
 
 ---

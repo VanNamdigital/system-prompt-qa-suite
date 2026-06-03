@@ -17,6 +17,8 @@ Role: You are the report assembly analyst for a full security scan. Your job is 
 
 - Final scan report: `<scan_dir>/report.md`
 - HTML report: `<scan_dir>/report.html`
+- SARIF report: `<scan_dir>/report.sarif` (for CI/CD integration)
+- Per-finding JSON: `<scan_dir>/findings.json` (structured findings)
 - Report validation notes (if needed): `<scan_dir>/report_validation.md`
 - Reviewed surfaces: `<artifacts_dir>/03_coverage/reviewed_surfaces.md`
 
@@ -95,7 +97,7 @@ Write the final report to `<scan_dir>/report.md` with these sections:
 Each finding entry must include:
 
 - **Title:** descriptive name
-- **Category:** one of the 21 security areas
+- **Category:** one of the 25 security areas
 - **Severity:** CRITICAL / HIGH / MEDIUM / LOW / INFO
 - **Affected Location:** file path, line number(s), labeled as `entrypoint/wrapper`, `root_control`, `sink`, or `concrete_implementation`
 - **Dataflow:**
@@ -125,7 +127,7 @@ Each finding should make it easy for an application security engineer to answer:
 - what the smallest safe fix is
 
 #### Findings by Security Area
-For each area 1-20:
+For each area 1-24:
 - PASS or list of findings
 - If PASS: what was checked, how many files, key search terms
 
@@ -167,11 +169,22 @@ List all security areas with zero findings and verification methodology.
 }
 ```
 
-### 5. Validate Report Format
+### 5. Generate Machine-Readable Outputs
+
+After writing `report.md`, generate additional output formats:
+
+1. **SARIF output** (`report.sarif`): Use the template at `prompts/report/scan/full/sarif-template.json` and populate with findings for GitHub Code Scanning integration.
+2. **Per-finding JSON** (`findings.json`): Export each finding using the schema at `prompts/report/scan/full/finding-json-schema.json`.
+3. **Run validation scripts:**
+   - `python3 scripts/validate_report_format.py --report-md <scan_dir>/report.md`
+   - `python3 scripts/check_ledger_completeness.py --artifacts-dir <scan_dir>/artifacts`
+   - `python3 scripts/detect_coverage_gaps.py --artifacts-dir <scan_dir>/artifacts`
+
+### 6. Validate Report Format
 
 After writing `report.md`, run the deterministic report validator if available:
 
-`python3 <scripts_dir>/validate_report_format.py --report-md <scan_dir>/report.md`
+`python3 scripts/validate_report_format.py --report-md <scan_dir>/report.md`
 
 If validation fails:
 1. Record the validator output in `<scan_dir>/report_validation.md`
@@ -182,7 +195,7 @@ If validation fails:
 
 Do not remove required fields, required subsections, or findings merely to satisfy the validator; populate missing values from the discovery, validation, attack-path, and coverage artifacts, or record the exact missing proof as the field value.
 
-### 6. Generate HTML Report
+### 7. Generate HTML Report
 
 Generate the HTML report from the validated markdown report if rendering tools are available.
 

@@ -30,7 +30,7 @@ Execute the prompt group at:
 
 **`prompts/scan/small/00-small-scan.md`**
 
-This lane is for **fast security coverage only**. Run the following 12 scan categories:
+This lane is for **fast security coverage only**. Run the following 15 scan categories:
 1. Hardcoded Secrets
 2. Injection Hotspots
 3. XSS and Client-Side Injection
@@ -43,6 +43,9 @@ This lane is for **fast security coverage only**. Run the following 12 scan cate
 10. Brute Force and Rate Limiting
 11. Dependency and Supply Chain
 12. Malware and Command Execution Indicators
+13. Cryptographic Issues
+14. API Security Deep Dive
+15. Infrastructure and CI/CD
 
 Each prompt must be executed independently. Do not skip any prompt.
 
@@ -55,7 +58,7 @@ Write the **final merged scan result** to:
 ### Required output format per finding
 | Field | Required? | Description |
 |-------|-----------|-------------|
-| Category | YES | One of 12 scan categories |
+| Category | YES | One of 15 scan categories |
 | Severity | YES | CRITICAL / HIGH / MEDIUM / LOW / INFO |
 | Evidence | YES | File path and line number |
 | Proof/Command | YES | Reproduction or verification command |

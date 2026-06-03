@@ -15,10 +15,10 @@ Keep these phases distinct and run them in linear order. Do not collapse phases 
 ```
 Phase 1: Threat Model                    →  prompts/scan/full/01-threat-model.md
 Phase 2: Finding Discovery (PARALLEL)    →  4 sub-prompts run concurrently:
-    Group A → prompts/scan/full/03-discovery-a-injection-xss-idor.md   (Areas 2,3,4)
-    Group B → prompts/scan/full/03-discovery-b-auth-session-ssrf.md    (Areas 5,6,7)
+    Group A → prompts/scan/full/03-discovery-a-injection-xss-idor.md   (Areas 2,3,4,24)
+    Group B → prompts/scan/full/03-discovery-b-auth-session-ssrf.md    (Areas 5,6,7,23,25)
     Group C → prompts/scan/full/03-discovery-c-file-crypto-logic-api.md (Areas 8-15)
-    Group D → prompts/scan/full/03-discovery-d-infra-secrets-exfil.md  (Areas 1,16-20)
+    Group D → prompts/scan/full/03-discovery-d-infra-secrets-exfil.md  (Areas 1,16-20,22)
 Phase 3: Validation                      →  prompts/scan/full/04-validation.md
 Phase 4: Attack-Path Analysis            →  prompts/scan/full/05-attack-path.md
 Phase 5: Report Assembly                 →  prompts/scan/full/06-report-assembly.md
@@ -50,10 +50,10 @@ Follow this plan in order. Do not skip ahead to a later phase until the current 
 ### Step 3: Run Finding Discovery (Phase 2) — PARALLEL
 
 - Run all four discovery sub-prompts concurrently:
-  - Group A: `prompts/scan/full/03-discovery-a-injection-xss-idor.md` (Areas 2, 3, 4)
-  - Group B: `prompts/scan/full/03-discovery-b-auth-session-ssrf.md` (Areas 5, 6, 7)
+  - Group A: `prompts/scan/full/03-discovery-a-injection-xss-idor.md` (Areas 2, 3, 4, 24)
+  - Group B: `prompts/scan/full/03-discovery-b-auth-session-ssrf.md` (Areas 5, 6, 7, 23, 25)
   - Group C: `prompts/scan/full/03-discovery-c-file-crypto-logic-api.md` (Areas 8-15)
-  - Group D: `prompts/scan/full/03-discovery-d-infra-secrets-exfil.md` (Areas 1, 16-20)
+  - Group D: `prompts/scan/full/03-discovery-d-infra-secrets-exfil.md` (Areas 1, 16-20, 22)
 - Each group reads the threat model from Phase 1 as context.
 - Each group writes its own outputs to its group-specific directory under `<artifacts_dir>/02_discovery/group-{a,b,c,d}/`.
 - After all four groups complete, merge their `raw_candidates.jsonl` into `<artifacts_dir>/02_discovery/merged_candidates.jsonl`.
@@ -165,7 +165,7 @@ Every candidate finding must have:
 
 - **Do not modify** the target project source code
 - All output goes to `prompts/result/scan/full/` (final report) and `<scan_dir>/artifacts/` (intermediate artifacts)
-- Every finding must map to exactly one primary security area (1–21)
+- Every finding must map to exactly one primary security area (1–25)
 - Every claim must include technical proof: file path, line, command, snippet, or deterministic reproduction
 - Keep the phases separate. Do not collapse phases together
 - Prefer targeted, reversible shell commands over broad unbounded scans
@@ -189,7 +189,7 @@ Every candidate finding must have:
 
 - Do not modify target project source code.
 - Save only to prompts/result/scan/full/ (final report) and <scan_dir>/artifacts/ (intermediate artifacts).
-- Every finding must map to one primary security area (1–21).
+- Every finding must map to one primary security area (1–25).
 - Every claim must include technical proof: file path, line, command, snippet, or deterministic reproduction.
 - Include a PASS section for each security area that was checked and had no findings.
 - Include a JSON summary at the end with verdict, severity counts, files reviewed, and findings.
@@ -209,7 +209,7 @@ Every candidate finding must have:
 1. **Metadata** — target project, version, commit hash, scan date, tool versions
 2. **Executive Summary** — total findings by severity, attack chains, posture (PASS/WARN/FAIL), top 3 risks
 3. **Findings Table** — sorted by severity: #, Area, Severity, File:Line, Description, Proof/Command, Fix Guidance
-4. **Findings by Security Area** — for each area 1–20: PASS or list of findings
+4. **Findings by Security Area** — for each area 1–24: PASS or list of findings
 5. **Attack Chains** — all synthesized chains from area 21
 6. **Reviewed Surfaces** — table: Surface, Risk Area, Outcome, Notes
 7. **Open Questions and Follow Up** — concrete copyable prompts with exact commit SHAs, PR numbers, file paths

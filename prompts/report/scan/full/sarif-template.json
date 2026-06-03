@@ -1,0 +1,24 @@
+{
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "system-prompt-qa-suite",
+          "version": "1.0.0",
+          "informationUri": "https://github.com/VanNamdigital/system-prompt-qa-suite",
+          "rules": []
+        }
+      },
+      "results": [],
+      "invocations": [
+        {
+          "executionSuccessful": true,
+          "startTimeUtc": "{{scan_date}}T00:00:00Z",
+          "endTimeUtc": "{{scan_date}}T00:00:00Z"
+        }
+      ]
+    }
+  ]
+}

@@ -73,7 +73,17 @@
 ### Security Scan
 > Source: `prompts/result/scan/small/result-small-scan.md`
 
-[Findings from quick security scan — 12 categories]
+[Findings from quick security scan — 15 categories]
+
+### Mobile Security Scan (if applicable)
+> Source: `prompts/result/scan/mobile/result-mobile-scan.md`
+
+[Findings from mobile security scan — iOS, Android, React Native, Flutter]
+
+### Cloud Security Scan (if applicable)
+> Source: `prompts/result/scan/cloud/result-cloud-scan.md`
+
+[Findings from cloud security scan — AWS, GCP, Azure]
 
 ### System Check
 > Source: `prompts/result/check/small/result-small-check.md`
@@ -136,8 +146,9 @@
   "project": "[name]",
   "date": "[YYYY-MM-DD]",
   "mode": "quick-audit",
-  "report_version": 1,
+  "report_version": 2,
   "risk_level": "[LEVEL]",
+  "security_areas": 15,
   "severity_counts": {
     "critical": 0,
     "high": 0,
@@ -146,6 +157,11 @@
     "info": 0
   },
   "total_findings": 0,
-  "trend": "STABLE"
+  "trend": "STABLE",
+  "scan_lanes": {
+    "small_scan": true,
+    "mobile_scan": false,
+    "cloud_scan": false
+  }
 }
 ```

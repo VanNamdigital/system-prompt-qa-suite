@@ -2,7 +2,7 @@
 
 Role: You are a security reviewer running a fast, evidence-based scan. Read `wiki/00-single-source-of-truth.md` before starting. If it is missing, stop and run `system_prompt/00-create-single-source-of-truth.md`.
 
-Run the following 12 primary scan prompts. Keep each prompt isolated and save the merged result to `prompts/result/scan/small/result-small-scan.md`.
+Run the following 15 primary scan prompts. Keep each prompt isolated and save the merged result to `prompts/result/scan/small/result-small-scan.md`.
 
 ## Output Rules
 
@@ -244,3 +244,64 @@ For each sink, trace back: is user input (body, query, header, param) reaching t
 ### Validation
 - Trace obfuscated string decoding to determine if it becomes executable code
 - Check cron/cronjob/task definitions against project documentation
+
+---
+
+## Prompt 13 - Cryptographic Issues
+
+**Goal:** Find weak algorithms, insecure key management, certificate validation issues, and insecure random number generation.
+
+### Sub-checks
+- [ ] Weak hash algorithms for security: `grep -rn "md5\|MD5\|sha1\|SHA1\|DES\|RC4\|ECB" --include="*.{py,ts,js,java,go,cs}"` — flag if used for passwords, tokens, or signatures
+- [ ] Hardcoded encryption keys/IVs: `grep -rn "SECRET_KEY\|ENCRYPTION_KEY\|PRIVATE_KEY\|signing_key\|iv\s*=\|key\s*=\|salt\s*=" --include="*.{py,ts,js,java,go,cs}"` — check if values are hardcoded vs loaded from env
+- [ ] Weak key length: `grep -rn "RSA\|rsa\|RSAKey\|RSACryptoServiceProvider" --include="*.{py,ts,js,java,go,cs}"` — verify key size >= 2048 bits
+- [ ] Insecure random for security: `grep -rn "Math\.random\|random\.random\|rand\(\)\|Random\(\)" --include="*.{py,ts,js,java,go}"` — flag if used for tokens, passwords, nonces
+- [ ] Missing certificate validation: `grep -rn "verify.*False\|rejectUnauthorized.*false\|InsecureRequestWarning\|CERT_NONE\|--insecure\|--no-check" --include="*.{py,ts,js,java,go,cs}"` — HIGH if production code
+- [ ] Timing-unsafe comparison: `grep -rn "==.*secret\|==.*token\|==.*password\|==.*key\|equals.*secret\|equals.*token" --include="*.{py,ts,js,java,go,cs}"` — check for constant-time comparison (hmac.compare_digest, crypto.timingSafeEqual)
+- [ ] ECB mode usage: `grep -rn "ECB\|AES/ECB\|Cipher.*ECB\|AES\.new.*ECB" --include="*.{py,ts,js,java,go,cs}"` — HIGH: ECB leaks patterns
+
+### Validation
+- For each finding, check if the algorithm/key is used in a security-critical context (passwords, tokens, encryption)
+- Verify if safer alternatives exist in the codebase
+
+---
+
+## Prompt 14 - API Security Deep Dive
+
+**Goal:** Check CORS, API versioning, rate limiting on expensive endpoints, GraphQL security, and API key handling.
+
+### Sub-checks
+- [ ] CORS permissive with credentials: `grep -rn "Access-Control-Allow-Origin.*\*\|allow_origins.*\*\|CorsOptions\|enableCors" --include="*.{py,ts,js,java,go,cs}"` — check if `*` combined with `Access-Control-Allow-Credentials: true`
+- [ ] API keys in URL query strings: `grep -rn "api_key=\|apikey=\|api-key=\|token=" --include="*.{ts,js,py,java,go,cs}"` in URL construction — flag MEDIUM
+- [ ] Missing API versioning: check for `api/v1`, `api/v2` patterns or header-based versioning — inconsistent versioning = MEDIUM
+- [ ] GraphQL introspection in production: `grep -rn "__schema\|__type\|introspection" --include="*.{ts,js,py,java,go}"` — check if disabled in production config
+- [ ] GraphQL depth/complexity limits: `grep -rn "depthLimit\|complexityLimit\|maxDepth\|costAnalysis\|queryComplexity" --include="*.{ts,js,py,java}"` — missing limits = MEDIUM
+- [ ] Expensive endpoint rate limiting: `grep -rn "export\|download\|report\|search\|render\|generate\|upload" --include="*.{py,ts,js,java,go,cs}"` — check for rate limiting on expensive operations
+- [ ] Missing pagination limits: `grep -rn "find_all\|findAll\|SelectAll\|GetAll\|\.all()\|list(" --include="*.{py,ts,js,java,go,cs}"` — verify max page size limit exists
+
+### Search patterns
+- `grep -rn "cors\|CorsPolicy\|CORS\|Access-Control" --include="*.{py,ts,js,java,go,cs,yaml,yml}"`
+- `grep -rn "graphql\|GraphQL\|gql\|__schema" --include="*.{py,ts,js,java,go}"`
+- `grep -rn "api/v\|api_version\|version.*api\|X-API-Version" --include="*.{py,ts,js,java,go}"`
+
+---
+
+## Prompt 15 - Infrastructure and CI/CD
+
+**Goal:** Check Docker security, Kubernetes manifests, IaC misconfigurations, and CI/CD pipeline exposure.
+
+### Sub-checks
+- [ ] Dockerfile running as root: `grep -rn "USER root\|^FROM" --include="Dockerfile*"` — verify `USER` directive exists and is not root
+- [ ] Docker base image using `latest`: `grep -rn "FROM.*:latest\|^FROM.*[^:]" --include="Dockerfile*"` — flag unpinned base images
+- [ ] Privileged containers: `grep -rn "privileged.*true\|privileged:\|hostNetwork.*true\|hostPID.*true" --include="*.{yml,yaml}"` in K8s/compose files — HIGH
+- [ ] Missing K8s security context: `grep -rn "securityContext\|runAsNonRoot\|readOnlyRootFilesystem\|allowPrivilegeEscalation" --include="*.{yml,yaml}"` — missing = MEDIUM
+- [ ] Secrets in env vars: `grep -rn "password\|secret\|token\|api_key\|apikey" --include="docker-compose*.yml" --include="*.yaml"` — plaintext secrets in compose/manifests
+- [ ] Security groups with 0.0.0.0/0: `grep -rn "0\.0\.0\.0/0\|0\.0\.0\.0\|::/0" --include="*.tf" --include="*.yml" --include="*.yaml"` — open ingress = HIGH
+- [ ] CI/CD secrets exposure: `grep -rn "secrets\.\|GITHUB_TOKEN\|NPM_TOKEN\|DOCKER_PASSWORD\|REGISTRY_TOKEN" --include="*.{yml,yaml}"` in `.github/`, `.gitlab-ci.yml` — verify using `${{ secrets.* }}` not plaintext
+- [ ] CI/CD pull_request_target: `grep -rn "pull_request_target\|workflow_run" --include="*.{yml,yaml}"` in `.github/workflows/` — check for untrusted code execution in privileged context
+- [ ] Overly permissive IAM: `grep -rn "Action.*\*\|Resource.*\*\|Effect.*Allow" --include="*.tf" --include="*.json" --include="*.yml"` — wildcard IAM policies
+
+### Search patterns
+- `**/Dockerfile*`, `**/docker-compose*`, `**/*.tf`, `**/.github/workflows/**`, `**/.gitlab-ci.yml`
+- `grep -rn "privileged\|hostNetwork\|runAsRoot\|securityContext" --include="*.{yml,yaml}"`
+- `grep -rn "0\.0\.0\.0\|public-read\|Action.*\*\|aws_access_key\|aws_secret_key" --include="*.{tf,yml,yaml,json}"`
