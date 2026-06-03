@@ -110,6 +110,22 @@
 
 ---
 
+## Framework-Specific Security Summary (if applicable)
+
+> Source: `prompts/result/scan/framework/result-framework-scan.md`
+
+[Key findings from framework-specific security scan — Express, Django, Spring Boot, ASP.NET Core, Rails]
+
+---
+
+## Privacy Engineering Summary (if applicable)
+
+> Source: `prompts/result/check/privacy/result-privacy-check.md`
+
+[Key findings from privacy engineering check — PII classification, consent, data subject rights, retention]
+
+---
+
 ## System Check Summary
 
 > Source: `prompts/result/check/full/result-full-check.md`

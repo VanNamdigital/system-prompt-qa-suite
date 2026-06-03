@@ -104,6 +104,36 @@ prompts/result/check/full/result-full-check.md
 
 
 
+### STEP 2b (Optional — framework-specific security)
+
+Run:
+prompts/scan/framework/00-framework-scan.md
+
+→ Executes framework-specific security checks based on detected frameworks:
+```
+Express.js, NestJS, Django, Flask, FastAPI, Spring Boot, ASP.NET Core, Rails
+```
+
+OUTPUT:
+prompts/result/scan/framework/result-framework-scan.md
+
+
+
+### STEP 2c (Optional — privacy engineering check)
+
+Run:
+prompts/check/privacy/00-privacy-check.md
+
+→ Executes privacy engineering checks:
+```
+PII classification, data minimization, consent, data subject rights, retention, privacy-by-design
+```
+
+OUTPUT:
+prompts/result/check/privacy/result-privacy-check.md
+
+
+
 ### STEP 3
 
 Validate report freshness
